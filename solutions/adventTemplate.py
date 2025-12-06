@@ -35,8 +35,8 @@ def runInput(dayNum="01"):
         file = open(filePathStr, "r")
         input = file.read()
         # print(input)
-        print("puzzle 1 answer is " + str(puzzle1(input)))
-        print("puzzle 2 is " + str(puzzle2(input)))
+        print("puzzle 1 answer is: " + str(puzzle1(input)))
+        print("puzzle 2 answer is: " + str(puzzle2(input)))
         file.close()
     except Exception:
         logging.exception("File reading failed")
@@ -44,6 +44,21 @@ def runInput(dayNum="01"):
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    class ColoredFormatter(logging.Formatter):
+        COLORS = {"INFO": "\033[32m", "ERROR": "\033[31m"}
+        RESET = "\033[0m"
+        def format(self, record):
+            lvl = record.levelname
+            color = self.COLORS.get(lvl, "")
+            if color:
+                record.levelname = f"{color}{lvl}{self.RESET}"
+            return super().format(record)
+
+    handler = logging.StreamHandler()
+    handler.setFormatter(ColoredFormatter("%(levelname)s: %(message)s"))
+    logger = logging.getLogger()
+    logger.handlers = []
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
     test()
     runInput()
